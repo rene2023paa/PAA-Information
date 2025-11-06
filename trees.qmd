@@ -1,0 +1,41 @@
+---
+title: "Trees Map Dashboard"
+format:
+    dashboard:
+        theme: cosmo
+        orientation: rows
+---
+
+```{r setup, include=FALSE}
+library(readr)
+library(dplyr)
+library(leaflet)
+library(reactable)
+# Read the CSV file
+# Expect columns: X (longitude), Y (latitude)
+trees <- read_csv("trees.csv")
+```
+
+# Trees
+
+### Map {.dashboard-item}
+
+```{r}
+leaflet(trees) %>%
+  addTiles() %>%
+  addCircleMarkers(~X, ~Y,
+radius = 5,
+stroke = FALSE,
+fillOpacity = 0.8,
+label = ~Note,
+labelOptions = labelOptions(direction = "auto"))
+  #addCircleMarkers(~X, ~Y, radius = 5, stroke = FALSE, fillOpacity = 0.8)
+```
+
+### Data Table {.dashboard-item}
+
+```{r}
+trees %>%
+    select(-X, -Y) %>%
+    reactable(., searchable = TRUE, filterable = TRUE, striped = TRUE, highlight = TRUE, pagination = TRUE)
+```
